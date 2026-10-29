@@ -108,4 +108,35 @@ public class ArrayDeque61BTest {
         assertThat(list.get(1)).isEqualTo(66);
         assertThat(list.size()).isEqualTo(2);
      }
+
+     @Test
+    //tests resizeUp()
+    void resizeUpAndDownTest() {
+         Deque61B<Integer> list = new ArrayDeque61B<>();
+         list.addFirst(1);
+         list.addFirst(2);
+         list.addLast(3);
+         list.addFirst(4);
+         list.addFirst(5);
+         list.addLast(6);
+         list.addFirst(7);
+         list.addLast(8);
+         list.addLast(9);
+         assertThat(list.toList()).containsExactly(7,5,4,2,1,3,6,8,9).inOrder();
+         assertThat(list.size()).isEqualTo(9);
+         for (int i = 0; i < 100; i++) {
+             list.addLast(i);
+         }
+         for (int i = 0; i < 100; i++) {
+             list.removeLast();
+         }
+         for (int i = 0; i < 100; i++) {
+             list.addFirst(i);
+             list.addLast(i+1);
+         }
+         for (int i = 0; i < 200; i++) {
+             list.removeFirst();
+         }
+         list.removeLast();
+    }
 }

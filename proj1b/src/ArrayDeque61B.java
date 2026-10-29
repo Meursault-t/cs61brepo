@@ -18,14 +18,39 @@ public class ArrayDeque61B<T> implements Deque61B<T>{
 
     }
 
+
+    private void resizeUp() {
+        T[] originalItems = items;
+        items = (T[]) new Object[capacity * 2];
+        for (int i = 0; i < size; i++) {
+            items[i] = originalItems[Math.floorMod(nextFirst + 1 + i, capacity)];
+        }
+        capacity = capacity * 2;
+        nextFirst = capacity - 1;
+        nextLast = size;
+    }
+
+    private void resizeDown() {
+        T[] originalItems = items;
+        items = (T[]) new Object[capacity / 2];
+        for (int i = 0; i < size; i++) {
+            items[i] = originalItems[Math.floorMod(nextFirst + 1 + i, capacity)];
+        }
+        capacity = capacity / 2;
+        nextFirst = capacity - 1;
+        nextLast = size;
+    }
+
     @Override
     public void addFirst(T x) {
         //assume items still has empty space
+        if (size == capacity) {
+            resizeUp();
+        }
         items[nextFirst] = x;
         if (nextFirst > 0) {
             nextFirst--;
-        }
-        else {
+        } else {
             nextFirst = capacity - 1;
         }
         size++;
@@ -34,6 +59,9 @@ public class ArrayDeque61B<T> implements Deque61B<T>{
     @Override
     public void addLast(T x) {
         //assume items currently has empty space
+        if (size == capacity) {
+            resizeUp();
+        }
         items[nextLast] = x;
         if (nextLast != capacity - 1) {
             nextLast++;
@@ -71,14 +99,19 @@ public class ArrayDeque61B<T> implements Deque61B<T>{
         if (isEmpty()) {
             return null;
         }
+        if (size - 1 < capacity * 0.25 && capacity >= 16) {
+            resizeDown();
+        }
         T tmp;
         if (nextFirst == capacity - 1) {
             nextFirst = 0;
             tmp = items[0];
+            items[0] = null;
         }
         else {
             nextFirst++;
             tmp = items[nextFirst];
+            items[nextFirst] = null;
         }
         size--;
         return tmp;
@@ -89,14 +122,19 @@ public class ArrayDeque61B<T> implements Deque61B<T>{
         if (isEmpty()) {
             return null;
         }
+        if (size < capacity * 0.25 && capacity >= 16) {
+            resizeDown();
+        }
         T tmp;
         if (nextLast == 0) {
             nextLast = capacity - 1;
             tmp = items[nextLast];
+            items[nextLast] = null;
         }
         else {
             nextLast--;
             tmp = items[nextLast];
+            items[nextLast] = null;
         }
         size--;
         return tmp;
@@ -112,6 +150,6 @@ public class ArrayDeque61B<T> implements Deque61B<T>{
 
     @Override
     public T getRecursive(int index) {
-        return null;
+        throw new UnsupportedOperationException("No need to implement getRecursive for proj 1b");
     }
 }
